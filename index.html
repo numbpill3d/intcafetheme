@@ -1,0 +1,874 @@
+
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Connection • Internet Café</title>
+<style>
+:root{--paper:#d4d0c8;--ink:#252722;--desk:#b3a78d}
+*{box-sizing:border-box}
+body{margin:0;background:#242722 repeating-linear-gradient(0deg,transparent 0 3px,#ffffff05 3px 4px);color:#d9d7c9;font:12px Tahoma,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;background:#d4d0c8;color:#171a16;border:2px outset #eee;padding:4px 9px}
+button:active{border-style:inset}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #f5d16d;outline-offset:3px}
+a{color:#233e86}
+header,main,footer{max-width:1080px;margin:auto}
+header{padding:20px 12px 8px;display:flex;align-items:end;justify-content:space-between;border-bottom:1px solid #777b6b}
+h1{font:bold 25px Georgia;margin:0;color:#e5e1c8}
+small{font-size:10px}
+.sign{color:#a8b99c;letter-spacing:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:12px;padding:12px}
+.scene{border:3px ridge #85877b;background:#171c1b;position:relative}
+svg{display:block;width:100%;height:auto}
+.scene svg [role=button]{cursor:pointer}
+.scene svg [role=button]:hover{filter:brightness(1.22)}
+aside{background:#c6c4b7;color:#242722;border:3px ridge #e4e1d3;padding:9px;align-self:start}
+aside h2{font:bold 13px Georgia;border-bottom:1px solid #777;margin:4px 0 8px}
+aside button{display:block;width:100%;text-align:left;margin:3px 0}
+aside p{line-height:1.5}
+.bar{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;padding:6px;background:#bdbfb1;color:#222;border-top:2px ridge #ddd}
+.night .room{filter:brightness(.64) saturate(.8)}
+.night .screen{filter:brightness(1.6)}
+.rain{animation:rain .8s linear infinite}
+.glint{animation:glint 5s ease-in-out infinite}
+.person{animation:idle 4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+@keyframes rain{to{transform:translate(-8px,22px)}}
+@keyframes glint{50%{opacity:.12}}
+@keyframes idle{50%{transform:rotate(2deg)}}
+dialog{width:min(720px,96vw);max-height:94vh;background:#a8a391;border:8px ridge #d7d2bd;padding:12px;color:#222;box-shadow:8px 10px 0 #0008}
+dialog::backdrop{background:#101514c9}
+.bezel{background:#c9c4b1;border:3px inset #eee;padding:12px}
+.titlebar{background:#183b72;color:white;padding:5px;display:flex;justify-content:space-between;align-items:center}
+.page{background:#f7f5e9;border:2px inset #999;padding:16px;min-height:300px;max-height:55vh;overflow:auto;font:13px Georgia,serif}
+.page h2{font-size:22px;margin-top:0}
+.page article{border-bottom:1px dotted #999;padding:8px 0}
+.page textarea{width:100%;min-height:90px}
+.page img{max-width:100%}
+.page .art{display:inline-block;width:46%;margin:1%;vertical-align:top}
+.page pre{white-space:pre-wrap;font:12px monospace}
+.page button{margin:4px}
+.led{color:#476a2e}
+footer{padding:8px 12px;color:#aaa}
+body.still *,body.still *:before{animation:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:700px){
+main{grid-template-columns:1fr}
+aside button{width:auto;display:inline-block}
+header{align-items:start;gap:10px}
+h1{font-size:20px}
+}
+@media print{
+body>*{display:none!important}
+body dialog[open]{display:block!important;position:static;width:100%;max-height:none;border:0;box-shadow:none}
+.titlebar,.controls,.page button{display:none!important}
+.page{max-height:none;overflow:visible;border:0}
+}
+</style>
+
+<header>
+<div>
+<div class="sign">LAST CONNECTION / EST. 2001</div>
+<h1>Internet Café &amp; Copy Service</h1>
+<small>8 terminals · refreshments · printing · open late</small>
+</div>
+<div>
+<span id="clock"></span><br>
+<small>Local time / 2003 room</small>
+</div>
+</header>
+
+<main>
+<section class="scene" aria-label="Interactive isometric café">
+<svg id="room" viewBox="0 0 900 650" aria-label="Café interior">
+<defs>
+<pattern id="tiles" width="32" height="32" patternUnits="userSpaceOnUse">
+<rect width="32" height="32" fill="#77796d"/>
+<path d="M0 0H32V32" fill="none" stroke="#565b52"/>
+<path d="M2 2h28" stroke="#85877a"/>
+</pattern>
+<pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse">
+<path d="M0 1h3m2 4h2" stroke="#fff" opacity=".12"/>
+</pattern>
+<clipPath id="windowclip">
+<polygon points="0,0 170,85 170,190 0,105"/>
+</clipPath>
+</defs>
+<g id="world"></g>
+</svg>
+
+<div class="bar">
+<span id="hint">Select a computer to connect.</span>
+<div>
+<button id="shift">Overnight shift</button>
+<button id="motion">Motion: on</button>
+</div>
+</div>
+</section>
+
+<aside>
+<h2>Terminal directory</h2>
+<div id="directory"></div>
+<h2>At the counter</h2>
+<button data-open="8">Printer / notes</button>
+<button id="audio">Speaker: off</button>
+<p>Leave your drink beside the keyboard, not on it. Please.</p>
+<hr>
+<small>
+Rates: $2 / hour<br>
+Black &amp; white copies: 10¢<br>
+Last updated: 11.17.03
+</small>
+</aside>
+</main>
+
+<footer>
+Last Connection • a personal homepage disguised as a public room. No visitor tracking. Sample entries are fictional.
+</footer>
+
+<dialog id="monitor">
+<div class="bezel">
+<div class="titlebar">
+<span id="caption"></span>
+<button id="close" aria-label="Close monitor">×</button>
+</div>
+<div class="page" id="page"></div>
+<div class="controls">
+<span class="led">●</span>
+<small>SVGA / 800 × 600</small>
+<button id="back">Disconnect</button>
+</div>
+</div>
+</dialog>
+
+<script>
+const stations = [
+    'Diary',
+    'Music library',
+    'Art gallery',
+    'Bookmarks',
+    'Chat archive',
+    'About me',
+    'Collections',
+    'Guestbook'
+];
+
+const world = document.querySelector('#world');
+const NS = 'http://www.w3.org/2000/svg';
+
+const P = (x, y, z = 0) => [
+    450 + (x - y) * .78,
+    110 + (x + y) * .39 - z
+];
+
+function el(tag, a, parent = world) {
+    let e = document.createElementNS(NS, tag);
+    for (let k in a) e.setAttribute(k, a[k]);
+    parent.append(e);
+    return e;
+}
+
+function poly(points, fill, parent = world, extra = {}) {
+    return el('polygon', {
+        points: points.map(p => P(...p).join(',')).join(' '),
+        fill,
+        stroke: '#343a34',
+        'stroke-width': .8,
+        ...extra
+    }, parent);
+}
+
+function cube(x, y, z, w, d, h, c, parent = world) {
+    poly([
+        [x, y, z+h],
+        [x+w, y, z+h],
+        [x+w, y+d, z+h],
+        [x, y+d, z+h]
+    ], c[0], parent);
+
+    poly([
+        [x, y+d, z],
+        [x+w, y+d, z],
+        [x+w, y+d, z+h],
+        [x, y+d, z+h]
+    ], c[1], parent);
+
+    poly([
+        [x+w, y, z],
+        [x+w, y+d, z],
+        [x+w, y+d, z+h],
+        [x+w, y, z+h]
+    ], c[2], parent);
+}
+
+function label(x, y, z, t, parent = world, size = 10) {
+    let [a,b] = P(x,y,z);
+    let e = el('text', {
+        x:a,
+        y:b,
+        fill:'#e9e7d5',
+        'font-size':size,
+        'font-family':'Tahoma',
+        'text-anchor':'middle',
+        'paint-order':'stroke',
+        stroke:'#222',
+        'stroke-width':2
+    },parent);
+    e.textContent = t;
+    return e;
+}
+
+function target(i) {
+    let g = el('g', {
+        role:'button',
+        tabindex:0,
+        'aria-label':i===8?'Printer':stations[i]
+    });
+
+    g.onclick = () => openStation(i);
+
+    g.onkeydown = e => {
+        if(e.key==='Enter'||e.key===' ') {
+            e.preventDefault();
+            openStation(i);
+        }
+    };
+
+    g.onmouseenter = () =>
+        document.querySelector('#hint').textContent =
+        i===8?'Printer / notes':`Terminal ${i+1}: ${stations[i]}`;
+
+    return g;
+}
+
+const beige = ['#d5cfb5','#b1ac96','#8d8b79'];
+const wood = ['#b5a68b','#887b65','#6c6253'];
+const metal = ['#8e958b','#626b65','#515b55'];
+
+let floor = el('g',{class:'room'});
+
+poly([
+    [0,0,0],
+    [520,0,0],
+    [520,510,0],
+    [0,510,0]
+],'url(#tiles)',floor);
+
+poly([
+    [0,0,0],
+    [520,0,0],
+    [520,0,155],
+    [0,0,155]
+],'#a4a79a',floor);
+
+poly([
+    [0,0,0],
+    [0,510,0],
+    [0,510,155],
+    [0,0,155]
+],'#8d968b',floor);
+
+for(let x=15;x<500;x+=105) {
+    poly([
+        [x,1,65],
+        [x+92,1,65],
+        [x+92,1,140],
+        [x,1,140]
+    ],'#526f78',floor);
+
+    for(let j=0;j<9;j++) {
+        let a=x+7+j*9;
+        poly([
+            [a,2,75],
+            [a+2,2,75],
+            [a+12,2,130],
+            [a+10,2,130]
+        ],'#9cb4b9',floor,{
+            class:'rain',
+            opacity:.4
+        });
+    }
+
+    poly([
+        [x+45,3,65],
+        [x+49,3,65],
+        [x+49,3,140],
+        [x+45,3,140]
+    ],'#b5b9ac',floor);
+}
+
+for(let y=20;y<500;y+=85)
+    cube(0,y,0,5,70,12,metal,floor);
+
+for(let x=0;x<520;x+=40)
+    poly([
+        [x,0,0],
+        [x,510,0],
+        [x+1,510,0],
+        [x+1,0,0]
+    ],'#60655b',floor);
+
+for(let y=0;y<510;y+=40)
+    poly([
+        [0,y,0],
+        [520,y,0],
+        [520,y+1,0],
+        [0,y+1,0]
+    ],'#60655b',floor);
+
+// Fixtures along the rear wall.
+
+let fixtures = el('g',{class:'room'});
+
+cube(18,25,0,62,105,85,wood,fixtures);
+
+for(let z=25;z<85;z+=24) {
+    cube(19,25,z,64,105,3,wood,fixtures);
+
+    for(let j=0;j<5;j++)
+        cube(
+            40,31+j*18,z+3,19,12,15,
+            [
+                ['#a64f40','#b8a34f','#68865c','#c9b99a','#7085a0'][j],
+                '#77765b',
+                '#565a4c'
+            ],
+            fixtures
+        );
+}
+
+cube(100,18,0,110,60,50,wood,fixtures);
+cube(112,24,50,37,27,22,beige,fixtures);
+
+cube(
+    163,23,50,35,24,30,
+    ['#7baca4','#527d77','#3f6663'],
+    fixtures
+);
+
+for(let j=0;j<3;j++)
+    label(170+j*8,40,65+j*3,'><',fixtures,9);
+
+label(150,70,45,'CASH / SNACKS',fixtures);
+
+let printer = target(8);
+
+cube(230,20,0,70,50,48,wood,printer);
+cube(240,25,48,49,36,22,beige,printer);
+cube(248,33,70,31,18,2,['#fff','#ccc','#aaa'],printer);
+
+label(264,55,47,'PRINT',printer);
+
+function pc(i,x,y) {
+    let g = target(i);
+    let room = el('g',{class:'room'},g);
+
+    for(let a of [0,78])
+        for(let b of [0,49])
+            cube(x+a,y+b,0,5,5,46,metal,room);
+
+    cube(x,y,46,84,55,5,wood,room);
+    cube(x+20,y+8,51,45,34,5,beige,room);
+    cube(x+19,y+5,56,46,34,37,beige,room);
+
+    poly([
+        [x+24,y+40,61],
+        [x+60,y+40,61],
+        [x+60,y+40,87],
+        [x+24,y+40,87]
+    ],'#343e3c',g,{class:'screen'});
+
+    poly([
+        [x+27,y+41,64],
+        [x+57,y+41,64],
+        [x+57,y+41,84],
+        [x+27,y+41,84]
+    ],[
+        '#8aa8a0',
+        '#9ca6bd',
+        '#b5a58b',
+        '#a4b7a2'
+    ][i%4],g,{class:'screen'});
+
+    poly([
+        [x+28,y+42,65],
+        [x+35,y+42,65],
+        [x+49,y+42,83],
+        [x+42,y+42,83]
+    ],'#e5ece2',g,{
+        class:'glint',
+        opacity:.35
+    });
+
+    cube(x+17,y+43,51,45,9,3,beige,room);
+
+    for(let k=0;k<7;k++)
+        cube(x+20+k*5,y+45,54,3,3,1,metal,room);
+
+    cube(x+67,y+42,51,8,10,3,beige,room);
+    cube(x+65,y+4,0,15,30,40,beige,room);
+
+    let cy=y+69;
+
+    for(let a of [0,25])
+        for(let b of [0,25])
+            cube(x+28+a,cy+b,0,3,3,20,metal,room);
+
+    cube(
+        x+27,cy,20,30,30,4,
+        ['#637b72','#465c56','#3d514b'],
+        room
+    );
+
+    cube(
+        x+27,cy+27,24,30,4,25,
+        ['#637b72','#465c56','#3d514b'],
+        room
+    );
+
+    if([1,4,6].includes(i)) {
+        let p=el('g',{class:'person'},room);
+
+        cube(
+            x+34,cy+4,24,17,19,26,
+            ['#5c514c','#463d39','#39322e'],p
+        );
+
+        cube(
+            x+36,cy+6,50,13,13,15,
+            ['#bfa58c','#9d826c','#806957'],p
+        );
+
+        cube(
+            x+35,cy+5,62,15,15,5,
+            ['#49413a','#332e29','#302923'],p
+        );
+    }
+
+    label(x+42,y+53,40,`${i+1} ${stations[i]}`,g,10);
+}
+
+for(let r=0;r<2;r++)
+    for(let c=0;c<4;c++)
+        pc(r*4+c,95+c*101,135+r*160);
+
+let front = el('g',{class:'room'});
+
+cube(10,440,0,65,45,30,wood,front);
+cube(15,445,30,19,15,24,metal,front);
+cube(40,445,30,19,15,24,metal,front);
+
+let speaker = el('g',{
+    role:'button',
+    tabindex:0,
+    'aria-label':'Toggle environmental sound'
+},front);
+
+cube(15,445,30,19,15,24,metal,speaker);
+label(35,470,45,'SOUND',speaker);
+
+speaker.onclick=toggleAudio;
+
+speaker.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){
+        e.preventDefault();
+        toggleAudio();
+    }
+};
+
+for(let x of [120,330]){
+    poly([
+        [x,95,158],
+        [x+125,95,158],
+        [x+125,109,158],
+        [x,109,158]
+    ],'#e6e6ce',world);
+
+    poly([
+        [x,109,153],
+        [x+125,109,153],
+        [x+125,109,158],
+        [x,109,158]
+    ],'#92988b',world);
+}
+
+let [cx,cy]=P(0,115,125);
+
+el('circle',{
+    cx,cy,
+    r:15,
+    fill:'#e5dfc8',
+    stroke:'#333',
+    'stroke-width':3
+});
+
+let hand1=el('line',{
+    x1:cx,y1:cy,
+    stroke:'#333',
+    'stroke-width':2
+});
+
+let hand2=el('line',{
+    x1:cx,y1:cy,
+    stroke:'#333'
+});
+
+function tick(){
+    let d=new Date();
+
+    document.querySelector('#clock').textContent =
+        d.toLocaleTimeString();
+
+    for(let [h,a,l] of [
+        [hand1,(d.getHours()+d.getMinutes()/60)*Math.PI/6,8],
+        [hand2,d.getMinutes()*Math.PI/30,12]
+    ]){
+        h.setAttribute('x2',cx+Math.sin(a)*l);
+        h.setAttribute('y2',cy-Math.cos(a)*l);
+    }
+}
+
+tick();
+setInterval(tick,1000);
+
+const content = [
+
+`<h2>Things I forgot to tell you</h2>
+<article>
+<b>17 November 2003 / 01:42</b>
+<p>The rain hasn't stopped. Someone left a burned CD in terminal six. I listened to it twice before putting it behind the counter.</p>
+</article>
+<article>
+<b>12 November 2003</b>
+<p>Bought a little lamp from the thrift shop. It makes the whole room look like a photograph of somebody else's childhood.</p>
+</article>`,
+
+`<h2>My listening room</h2>
+<p>Three original little instrumental loops, synthesized in your browser.</p>
+<div id="tracks"></div>
+<button onclick="stopMusic()">Stop playback</button>`,
+
+`<h2>Pictures from nowhere</h2>
+<div id="gallery"></div>`,
+
+`<h2>Places worth keeping</h2>
+<p>Links open in a new tab.</p>
+<ul>
+<li><a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a></li>
+<li><a href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a></li>
+<li><a href="https://www.spacejam.com/1996/" target="_blank" rel="noopener">Space Jam (1996)</a></li>
+</ul>`,
+
+`<h2>#afterhours</h2>
+<p>Fictional chat archive / read only</p>
+<pre>23:48 &lt; moth &gt; anyone still awake?
+23:49 &lt; cassette &gt; unfortunately
+23:51 &lt; moth &gt; the vending machine ate my dollar
+23:52 &lt; cassette &gt; again?
+00:03 * moth has changed the topic to rain
+00:11 &lt; cassette &gt; see you tomorrow</pre>`,
+
+`<h2>About the person behind the counter</h2>
+<p>I collect broken electronics, draw on receipts and keep a notebook of overheard conversations. This is my little corner of the internet.</p>
+<p>Currently: repairing a cassette deck. Probably making it worse.</p>`,
+
+`<h2>Things in the bottom drawer</h2>
+<ul>
+<li>Three scratched CD-Rs</li>
+<li>A bus ticket from October</li>
+<li>Two obsolete mouse balls</li>
+<li>A tiny plastic dolphin</li>
+</ul>
+<p>Nothing here is for sale.</p>`,
+
+`<h2>Guestbook</h2>
+<p>Entries are saved on this browser only, not published to other visitors.</p>
+<form id="guest">
+<label>Name <input name="name" required maxlength="40"></label>
+<p><label>Message<textarea name="message" required maxlength="500"></textarea></label></p>
+<button>Sign guestbook</button>
+</form>
+<div id="entries"></div>`,
+
+`<h2>Notes from the printer</h2>
+<article>
+<b>17 November 2003</b>
+<p>Remember to feed the fish before locking up.</p>
+</article>
+<article>
+<b>Unsent letter</b>
+<p>I hope you found somewhere warm to spend the winter.</p>
+</article>
+<button onclick="window.print()">Print these notes</button>`
+
+];
+
+const dialog=document.querySelector('#monitor');
+const page=document.querySelector('#page');
+
+let lastFocus;
+
+function openStation(i){
+    lastFocus=document.activeElement;
+
+    document.querySelector('#caption').textContent =
+        i===8
+        ? 'Copy service'
+        : `Terminal ${String(i+1).padStart(2,'0')} / ${stations[i]}`;
+
+    page.innerHTML=content[i];
+
+    if(!dialog.open) dialog.showModal();
+
+    page.scrollTop=0;
+
+    if(i===1){
+        [
+            'Rain on the awning',
+            'Empty bus',
+            'Closing time'
+        ].forEach((t,j)=>{
+            let b=document.createElement('button');
+            b.textContent='▶ '+t;
+            b.onclick=()=>playMusic(j);
+            document.querySelector('#tracks').append(b);
+        });
+    }
+
+    if(i===2){
+        for(let j=0;j<4;j++){
+            let a=document.createElement('figure');
+            a.className='art';
+
+            let c=document.createElement('canvas');
+
+            c.width=240;
+            c.height=150;
+            c.style.width='100%';
+
+            let q=c.getContext('2d');
+
+            q.fillStyle=[
+                '#777f79',
+                '#4a535b',
+                '#9a8b73',
+                '#505b50'
+            ][j];
+
+            q.fillRect(0,0,240,150);
+
+            for(let k=0;k<35;k++){
+                q.fillStyle=[
+                    '#242d2e',
+                    '#b6aa8c',
+                    '#65756e'
+                ][k%3];
+
+                q.fillRect(
+                    (k*37+j*17)%240,
+                    40+(k*19)%110,
+                    12+k%25,
+                    40+k%45
+                );
+            }
+
+            q.fillStyle='#d4c9a3';
+            q.fillRect(25+j*31,19,18,18);
+
+            a.append(c);
+
+            let f=document.createElement('figcaption');
+
+            f.textContent=[
+                'Bus depot',
+                'Night windows',
+                'October roofs',
+                'Empty lot'
+            ][j];
+
+            a.append(f);
+            document.querySelector('#gallery').append(a);
+        }
+    }
+
+    if(i===7){
+        renderGuest();
+
+        document.querySelector('#guest').onsubmit=e=>{
+            e.preventDefault();
+
+            let f=new FormData(e.target);
+            let a=readGuest();
+
+            a.unshift({
+                name:f.get('name'),
+                message:f.get('message')
+            });
+
+            try{
+                localStorage.setItem('lc-guest',JSON.stringify(a));
+                e.target.reset();
+                renderGuest();
+            }catch{
+                alert('Local storage unavailable.');
+            }
+        };
+    }
+}
+
+function readGuest(){
+    try{
+        return JSON.parse(
+            localStorage.getItem('lc-guest')||'[]'
+        );
+    }catch{
+        return [];
+    }
+}
+
+function renderGuest(){
+    let d=document.querySelector('#entries');
+
+    d.replaceChildren();
+
+    for(let a of readGuest()){
+        let p=document.createElement('article');
+        let b=document.createElement('b');
+        let t=document.createElement('p');
+
+        b.textContent=a.name;
+        t.textContent=a.message;
+
+        p.append(b,t);
+        d.append(p);
+    }
+}
+
+stations.forEach((s,i)=>{
+    let b=document.createElement('button');
+
+    b.textContent=`${String(i+1).padStart(2,'0')} · ${s}`;
+    b.onclick=()=>openStation(i);
+
+    document.querySelector('#directory').append(b);
+});
+
+document.querySelector('[data-open]').onclick =
+    ()=>openStation(8);
+
+document.querySelector('#close').onclick =
+document.querySelector('#back').onclick =
+    ()=>dialog.close();
+
+dialog.addEventListener('close',()=>{
+    lastFocus?.focus();
+    stopMusic();
+});
+
+document.querySelector('#shift').onclick=e=>{
+    let n=document.body.classList.toggle('night');
+
+    e.target.textContent =
+        n?'Daytime shift':'Overnight shift';
+};
+
+document.querySelector('#motion').onclick=e=>{
+    let n=document.body.classList.toggle('still');
+
+    e.target.textContent='Motion: '+(n?'off':'on');
+};
+
+let ctx,ambient,music=[];
+
+function audioContext(){
+    ctx??=new (
+        window.AudioContext||window.webkitAudioContext
+    )();
+
+    ctx.resume();
+    return ctx;
+}
+
+function toggleAudio(){
+    if(ambient){
+        ambient.stop();
+        ambient=null;
+    }else{
+        let c=audioContext();
+
+        let b=c.createBuffer(
+            1,
+            c.sampleRate*3,
+            c.sampleRate
+        );
+
+        let a=b.getChannelData(0);
+        let v=0;
+
+        for(let i=0;i<a.length;i++){
+            v=(v+Math.random()*.04-.02)*.98;
+            a[i]=v;
+        }
+
+        ambient=c.createBufferSource();
+        ambient.buffer=b;
+        ambient.loop=true;
+
+        let gain=c.createGain();
+        gain.gain.value=.35;
+
+        ambient.connect(gain).connect(c.destination);
+        ambient.start();
+    }
+
+    document.querySelector('#audio').textContent =
+        'Speaker: '+(ambient?'on':'off');
+}
+
+document.querySelector('#audio').onclick=toggleAudio;
+
+function stopMusic(){
+    for(let o of music){
+        try{
+            o.stop();
+        }catch{}
+    }
+
+    music=[];
+}
+
+function playMusic(j){
+    stopMusic();
+
+    let c=audioContext();
+
+    let notes=[
+        [48,55,60,63],
+        [45,52,57,60],
+        [50,57,62,65]
+    ][j];
+
+    for(let k=0;k<24;k++){
+        let o=c.createOscillator();
+        let g=c.createGain();
+        let t=c.currentTime+k*.45;
+
+        o.type='sine';
+
+        o.frequency.value =
+            440*2**((notes[k%4]-69)/12);
+
+        g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(.09,t+.05);
+        g.gain.exponentialRampToValueAtTime(.001,t+.8);
+
+        o.connect(g).connect(c.destination);
+
+        o.start(t);
+        o.stop(t+.85);
+
+        music.push(o);
+    }
+}
+</script>
+</html>
